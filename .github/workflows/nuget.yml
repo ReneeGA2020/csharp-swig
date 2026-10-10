@@ -1,3 +1,8 @@
+# NOTE: This workflow is not adapted to this repository yet.
+# It needs one engine SDK and one bindings SDK for each platform.
+# `packaging/nuget/package.sh merge` joins the two SDKs of a platform.
+# Run `merge` for each platform before `package.sh create`.
+
 name: NuGet Package Release
 
 on:
@@ -81,11 +86,30 @@ jobs:
         id: vars
         run: echo "sha_short=$(echo ${GITHUB_SHA} | cut -c1-7)" >> $GITHUB_OUTPUT
 
-      - name: Download SDKs from releases
+      - name: Download SDKs and merge
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: packaging/nuget/
-        run: ${{ github.workspace }}/rbfx-actions/script/ci_artifacts.sh download-nuget-sdks '${{ github.repository }}' ./in
+        run: |
+          for tag in windows-msvc-x64-dll linux-gcc-x64-dll macos-clang-x64-dll macos-clang-arm64-dll; do
+            work="${RUNNER_TEMP}/sdk-${tag}"
+            mkdir -p "$work/engine" "$work/bindings" "$work/dl"
+            gh release download latest --repo "$RBFX_REPOSITORY" \
+              --pattern "rebelfork-sdk-${tag}-latest.7z" --dir "$work/dl"
+            gh release download latest --repo "${{ github.repository }}" \
+              --pattern "rebelfork-csharp-sdk-${tag}-latest.7z" --dir "$work/dl"
+            7z x -y "$work/dl/rebelfork-sdk-${tag}-latest.7z" -o"$work/engine" >/dev/null
+            7z x -y "$work/dl/rebelfork-csharp-sdk-${tag}-latest.7z" -o"$work/bindings" >/dev/null
+            ./package.sh merge -p "${tag%-dll}" \
+              -e "$work/engine/rebelfork-sdk-${tag}-latest" \
+              -b "$work/bindings/rebelfork-csharp-sdk-${tag}-latest"
+            rm -rf "$work"
+          done
+          # rbfx.Urho3DNet takes the SDL Java files from the Windows engine SDK.
+          if ! compgen -G "in/rebelfork-sdk-windows-msvc-x64-dll-latest/share/Urho3D/Android/java/org/libsdl/app/*.java" >/dev/null; then
+            echo "Error: the Windows engine SDK has no SDL Java files."
+            exit 1
+          fi
 
       - name: Build NuGet Packages
         working-directory: packaging/nuget/
