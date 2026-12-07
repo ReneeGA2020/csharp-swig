@@ -13,26 +13,14 @@ namespace Urho3DNet
 {
     public class ScriptRuntimeApiImpl : ScriptRuntimeApi
     {
-        private static readonly string ProgramFile;
         private static readonly string ProgramDirectory;
         private GCHandle _selfReference;
 
         static ScriptRuntimeApiImpl()
         {
-            try
-            {
-                var assembly = Assembly.GetExecutingAssembly();
-                if (assembly?.CodeBase != null)
-                {
-                    ProgramFile = new Uri(assembly.CodeBase).LocalPath;
-                    ProgramDirectory = Path.GetDirectoryName(ProgramFile);
-                }
-            }
-            // CodeBase is not available on UWP
-            catch (PlatformNotSupportedException)
-            {
-                ProgramDirectory = Directory.GetCurrentDirectory();
-            }
+            // Bundled applications (including .NET Android) have no assembly file path.
+            var location = Assembly.GetExecutingAssembly().Location;
+            ProgramDirectory = string.IsNullOrEmpty(location) ? AppContext.BaseDirectory : Path.GetDirectoryName(location);
         }
 
 
