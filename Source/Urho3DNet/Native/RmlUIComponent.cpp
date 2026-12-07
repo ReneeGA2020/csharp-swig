@@ -282,6 +282,46 @@ extern "C"
         return 1;
     }
 
+    URHO3D_EXPORT_API int SWIGSTDCALL Urho3D_RmlCodeDocument_GetOpacity(
+        CodeDocument* owner, const char* id, float* opacity)
+    {
+        auto* element = owner->Find(id);
+        if (!element)
+            return 0;
+        *opacity = element->GetComputedValues().opacity();
+        return 1;
+    }
+
+    URHO3D_EXPORT_API int SWIGSTDCALL Urho3D_RmlCodeDocument_AnimateOpacity(
+        CodeDocument* owner, const char* id, float opacity, float duration, int easing, int hasStart, float start)
+    {
+        auto* element = owner->Find(id);
+        if (!element || easing < 0 || easing > 3)
+            return 0;
+        const auto direction = easing == 1 ? Rml::Tween::In : easing == 3 ? Rml::Tween::InOut : Rml::Tween::Out;
+        const Rml::Tween tween{easing == 0 ? Rml::Tween::Linear : Rml::Tween::Cubic, direction};
+        const Rml::Property target{opacity, Rml::Unit::NUMBER};
+        const Rml::Property startValue{start, Rml::Unit::NUMBER};
+        return element->Animate("opacity", target, duration, tween, 1, false, 0.0f, hasStart ? &startValue : nullptr);
+    }
+
+    URHO3D_EXPORT_API int SWIGSTDCALL Urho3D_RmlCodeDocument_AnimateProperty(
+        CodeDocument* owner, const char* id, const char* name, const char* value, float duration, int easing)
+    {
+        auto* element = owner->Find(id);
+        if (!element || easing < 0 || easing > 3)
+            return 0;
+        Rml::PropertyDictionary properties;
+        if (!Rml::StyleSheetSpecification::ParsePropertyDeclaration(properties, name, value))
+            return 0;
+        const auto* target = properties.GetProperty(Rml::StyleSheetSpecification::GetPropertyId(name));
+        if (!target)
+            return 0;
+        const auto direction = easing == 1 ? Rml::Tween::In : easing == 3 ? Rml::Tween::InOut : Rml::Tween::Out;
+        const Rml::Tween tween{easing == 0 ? Rml::Tween::Linear : Rml::Tween::Cubic, direction};
+        return element->Animate(name, *target, duration, tween, 1, false);
+    }
+
     URHO3D_EXPORT_API int SWIGSTDCALL Urho3D_RmlCodeDocument_GetScrollMetrics(
         CodeDocument* owner, const char* id, float* top, float* width, float* height, float* contentHeight)
     {

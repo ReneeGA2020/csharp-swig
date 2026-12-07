@@ -12,7 +12,7 @@ namespace Urho3DNet.FlexUI
     public enum FlexJustify { Start, Center, End, SpaceBetween, SpaceAround, SpaceEvenly }
 
     /// <summary>A control can be configured before it is added to a native document.</summary>
-    public abstract class UiNode
+    public abstract partial class UiNode
     {
         private readonly Dictionary<string, string> _styles = new Dictionary<string, string>();
         private readonly Dictionary<string, string> _attributes = new Dictionary<string, string>();
@@ -25,6 +25,8 @@ namespace Urho3DNet.FlexUI
         private string? _hoverColor;
         private string? _pressedColor;
         private string? _disabledColor;
+        private string? _appliedBackground;
+        private bool _backgroundApplied;
 
         internal string Tag { get; }
         internal string NativeId { get; set; } = "";
@@ -94,7 +96,7 @@ namespace Urho3DNet.FlexUI
         public bool Enabled
         {
             get => _enabled;
-            set { SetAttribute("disabled", value ? null : "disabled"); _enabled = value; if (!value) Document?.CancelInvalidPointers(); UpdateBackground(); }
+            set { SetAttribute("disabled", value ? null : "disabled"); _enabled = value; if (!value) Document?.CancelInvalidPointers(); UpdateBackground(); UpdateStateTransform(); }
         }
 
         public event Action? Click;
@@ -113,7 +115,7 @@ namespace Urho3DNet.FlexUI
                 case UiPointerKind.Enter: changed = _hoverPointers.Add(pointer.PointerId); break;
                 case UiPointerKind.Leave: changed = _hoverPointers.Remove(pointer.PointerId); break;
             }
-            if (changed) UpdateBackground();
+            if (changed) { UpdateBackground(); UpdateStateTransform(); }
             Pointer?.Invoke(pointer);
         }
 
@@ -121,6 +123,7 @@ namespace Urho3DNet.FlexUI
         {
             _pressedPointers.Clear();
             _hoverPointers.Clear();
+            _backgroundApplied = false;
         }
 
         public void ApplyStyle(UiStyle style) => style.Apply(this);
@@ -128,10 +131,17 @@ namespace Urho3DNet.FlexUI
         private string? ResolveBackground(string? normal) => !_enabled && _disabledColor != null ? _disabledColor
             : IsPressed && _pressedColor != null ? _pressedColor : IsHovered && _hoverColor != null ? _hoverColor : normal;
 
-        private void UpdateBackground()
+        private void UpdateBackground(bool animate = true)
         {
-            if (Document != null)
-                UiDocument.Check(UiNative.SetProperty(Document.Handle, NativeId, "background-color", ResolveBackground(BackgroundColor)), "update background");
+            ApplyBackground(ResolveBackground(BackgroundColor), animate);
+        }
+
+        private void ApplyBackground(string? color, bool animate)
+        {
+            if (Document == null || (_backgroundApplied && color == _appliedBackground)) return;
+            ApplyVisualProperty("background-color", color, animate);
+            _backgroundApplied = true;
+            _appliedBackground = color;
         }
 
         /// <summary>Set any RmlUi CSS property, including percentages and advanced effects.</summary>
@@ -142,7 +152,8 @@ namespace Urho3DNet.FlexUI
             {
                 string? nativeValue = name == "background-color" ? ResolveBackground(value) : value;
                 if (_recycled && name == "display") nativeValue = "none";
-                UiDocument.Check(UiNative.SetProperty(Document.Handle, NativeId, name, nativeValue), "set style " + name);
+                if (name == "background-color") ApplyBackground(nativeValue, true);
+                else ApplyVisualProperty(name, nativeValue);
             }
             if (value == null)
                 _styles.Remove(name);
@@ -175,7 +186,8 @@ namespace Urho3DNet.FlexUI
                 UiDocument.Check(UiNative.SetProperty(Document!.Handle, NativeId, "display", "none"), "hide pooled control");
             foreach (var attribute in _attributes)
                 UiDocument.Check(UiNative.SetAttribute(Document!.Handle, NativeId, attribute.Key, attribute.Value), "set attribute " + attribute.Key);
-            UpdateBackground();
+            UpdateBackground(false);
+            UpdateStateTransform();
         }
 
         internal bool DispatchClick()

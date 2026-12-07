@@ -25,6 +25,12 @@ namespace Urho3DNet.FlexUI
         public string? HoverColor { get; set; }
         public string? PressedColor { get; set; }
         public string? DisabledColor { get; set; }
+        public float? Opacity { get; set; }
+        public float? Scale { get; set; }
+        public float? HoverScale { get; set; }
+        public float? PressedScale { get; set; }
+        public float? TransitionDuration { get; set; }
+        public UiEasing? TransitionEasing { get; set; }
 
         public void Apply(UiNode node)
         {
@@ -47,6 +53,12 @@ namespace Urho3DNet.FlexUI
             if (HoverColor != null) node.HoverColor = HoverColor;
             if (PressedColor != null) node.PressedColor = PressedColor;
             if (DisabledColor != null) node.DisabledColor = DisabledColor;
+            if (Opacity.HasValue) node.Opacity = Opacity.Value;
+            if (Scale.HasValue) node.Scale = Scale.Value;
+            if (HoverScale.HasValue) node.HoverScale = HoverScale;
+            if (PressedScale.HasValue) node.PressedScale = PressedScale;
+            if (TransitionEasing.HasValue) node.TransitionEasing = TransitionEasing.Value;
+            if (TransitionDuration.HasValue) node.TransitionDuration = TransitionDuration.Value;
         }
     }
 }
