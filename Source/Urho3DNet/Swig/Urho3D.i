@@ -966,6 +966,9 @@ using ImGuiConfigFlags = unsigned;
 %ignore Urho3D::ToRmlUi;
 %ignore Urho3D::RmlUIComponent::BindDataModelProperty;
 %ignore Urho3D::RmlUIComponent::BindDataModelEvent;
+%ignore Urho3D::RmlPointerEvent;
+%ignore Urho3D::RmlPointerPhase;
+%ignore Urho3D::RmlUI::OnPointerEvent;
 
 // SWIG applies `override new` modifier by mistake.
 %csmethodmodifiers Urho3D::RmlUIComponent::OnNodeSet "protected override";

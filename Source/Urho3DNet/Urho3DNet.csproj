@@ -11,10 +11,11 @@
   <ItemGroup>
     <BindingsSourceCodeUrho3D Include="$(GeneratedCodePath)Urho3DCSharp_$(URHO3D_CSHARP_BIND_CONFIG)/*.cs" />
     <BindingsSourceCodeImGui Include="$(GeneratedCodePath)ImGuiCSharp_$(URHO3D_CSHARP_BIND_CONFIG)/*.cs" />
-    <Compile Include="Managed/**/*.cs" Exclude="Managed/Actions/**/*.cs;Managed/Navigation/**/*.cs;Managed/ImGui/**/*.cs" />
+    <Compile Include="Managed/**/*.cs" Exclude="Managed/Actions/**/*.cs;Managed/Navigation/**/*.cs;Managed/ImGui/**/*.cs;Managed/RmlUI/**/*.cs" />
     <Compile Include="Managed/Actions/**/*.cs" Condition="Exists('$(GeneratedCodePath)Urho3DCSharp_$(URHO3D_CSHARP_BIND_CONFIG)/ActionBuilder.cs')" />
     <Compile Include="Managed/Navigation/**/*.cs" Condition="Exists('$(GeneratedCodePath)Urho3DCSharp_$(URHO3D_CSHARP_BIND_CONFIG)/CrowdAgent.cs')" />
     <Compile Include="Managed/ImGui/**/*.cs" Condition="Exists('$(GeneratedCodePath)ImGuiCSharp_$(URHO3D_CSHARP_BIND_CONFIG)/ImGuiPINVOKE.cs')" />
+    <Compile Include="Managed/RmlUI/**/*.cs" Condition="Exists('$(GeneratedCodePath)Urho3DCSharp_$(URHO3D_CSHARP_BIND_CONFIG)/RmlUI.cs')" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="System.Memory" Version="4.5.5" />
