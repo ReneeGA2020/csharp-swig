@@ -322,12 +322,18 @@ function (csharp_bind_target)
 
     # Swig generator command
     setup_external_tool(swig SWIG_EXECUTABLE)
+    set(BIND_GENERATOR_OUT_DIR "${BIND_OUT_DIR}")
+    set(BIND_GENERATOR_OUT_FILE "${BIND_OUT_FILE}")
+    if (CMAKE_HOST_WIN32 AND RBFX_SWIG_BUILD_ALIAS)
+        string(REPLACE "${CMAKE_BINARY_DIR}" "${RBFX_SWIG_BUILD_ALIAS}" BIND_GENERATOR_OUT_DIR "${BIND_OUT_DIR}")
+        string(REPLACE "${CMAKE_BINARY_DIR}" "${RBFX_SWIG_BUILD_ALIAS}" BIND_GENERATOR_OUT_FILE "${BIND_OUT_FILE}")
+    endif ()
     add_custom_command(OUTPUT ${BIND_OUT_FILE}
         COMMAND ${CMAKE_COMMAND} -E remove_directory ${BIND_OUT_DIR}
         COMMAND ${CMAKE_COMMAND} -E make_directory ${BIND_OUT_DIR}
         COMMAND "${CMAKE_COMMAND}" -E env "SWIG_LIB=${URHO3D_SWIG_LIB_DIR}" ${SWIG_EXECUTABLE}
-        ARGS -outdir "${BIND_OUT_DIR}"
-             -o "${BIND_OUT_FILE}"
+        ARGS -outdir "${BIND_GENERATOR_OUT_DIR}"
+             -o "${BIND_GENERATOR_OUT_FILE}"
              @"${CMAKE_CURRENT_BINARY_DIR}/GeneratorOptions_${BIND_TARGET}_${URHO3D_CSHARP_BIND_CONFIG}.txt" > ${CMAKE_CURRENT_BINARY_DIR}/swig_${BIND_TARGET}.log
 
         MAIN_DEPENDENCY ${BIND_SWIG}
